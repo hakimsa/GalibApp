@@ -1,6 +1,5 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_signin_button/flutter_signin_button.dart';
 import 'package:galibebe/service/ServiceAuth.dart';
 import 'FirebaseChatroom.dart';
 import 'ListadoAyudas.dart';
@@ -162,12 +161,18 @@ class _LoginPageState extends State<LoginPage> {
                                   style: TextStyle(color: Colors.cyan))),
                         ],
                       ),
-                      SignInButtonBuilder(
-                          backgroundColor: Colors.cyan,
-                          shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(40.0)),
-                          text: 'Sign in with Email',
-                          icon: Icons.email,
+                      SizedBox(
+                        width: double.infinity,
+                        child: ElevatedButton.icon(
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: Colors.cyan,
+                            foregroundColor: Colors.white,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(40.0),
+                            ),
+                          ),
+                          icon: const Icon(Icons.email),
+                          label: const Text('Sign in with Email'),
                           onPressed: () async {
                             if (_formKey.currentState?.validate() ?? false) {
                               try {
@@ -175,17 +180,31 @@ class _LoginPageState extends State<LoginPage> {
                               } on FirebaseAuthException {
                                 await _alertaEmail();
                               }
-                              // If the form is valid, display a snackbar. In the real world,
-                              // you'd often call a server or save the information in a database.
-                              // Scaffold.of(context).showSnackBar(SnackBar(content: Text('Processing Data')));
                             }
-                          }),
-                      SignInButton(
-                        Buttons.Google,
-                        text: "Sign up with Google",
-                        onPressed: () {
-                          _singUserGoogle(_auth);
-                        },
+                          },
+                        ),
+                      ),
+                      SizedBox(
+                        width: double.infinity,
+                        child: OutlinedButton.icon(
+                          style: OutlinedButton.styleFrom(
+                            backgroundColor: Colors.white,
+                            foregroundColor: Colors.black87,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(40.0),
+                            ),
+                          ),
+                          icon: const Text(
+                            'G',
+                            style: TextStyle(
+                              color: Color(0xFF4285F4),
+                              fontSize: 20,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                          label: const Text('Sign up with Google'),
+                          onPressed: () => _singUserGoogle(_auth),
+                        ),
                       ),
                       SizedBox(
                         height: 2,
