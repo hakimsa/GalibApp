@@ -4,7 +4,6 @@ import 'package:firebase_database/ui/firebase_animated_list.dart';
 import 'package:flutter/material.dart';
 import 'package:galibebe/service/ServiceAuth.dart';
 
-
 class FirebaseChatroom extends StatefulWidget {
   const FirebaseChatroom({Key? key}) : super(key: key);
 
@@ -27,9 +26,9 @@ class _FirebaseChatroomState extends State<FirebaseChatroom> {
         kFirebaseDbRef.child('chats/${now.year}/${now.month}/${now.day}');
     kFirebaseAuth.authStateChanges().listen(
           (user) => setState(() {
-        this._user = user;
-      }),
-    );
+            this._user = user;
+          }),
+        );
   }
 
   @override
@@ -37,53 +36,44 @@ class _FirebaseChatroomState extends State<FirebaseChatroom> {
     return Scaffold(
       resizeToAvoidBottomInset: false,
       appBar: AppBar(
-
         actions: <Widget>[
-
           Container(
             padding: EdgeInsets.all(10),
-            child: IconButton(icon: Icon(Icons.arrow_back_ios), onPressed: (){
-              Navigator.pop(context);
-            }),
-
-
+            child: IconButton(
+                icon: Icon(Icons.arrow_back_ios),
+                onPressed: () {
+                  Navigator.pop(context);
+                }),
           )
-
         ],
-
-
         leading: IconButton(
-          icon:  CircleAvatar(
+          icon: CircleAvatar(
               backgroundColor: Colors.green,
-              child:
-              Text((_user?.email ?? 'Usuario').substring(0, 4)),
-              backgroundImage: NetworkImage(_user?.photoURL ?? "http://icons.iconarchive.com/icons/everaldo/crystal-clear/128/App-login-manager-icon.png")), 
+              child: Text((_user?.email ?? 'Usuario').substring(0, 4)),
+              backgroundImage: NetworkImage(_user?.photoURL ??
+                  "http://icons.iconarchive.com/icons/everaldo/crystal-clear/128/App-login-manager-icon.png")),
           onPressed: () => _showNoteDialog(context),
         ),
         title: SingleChildScrollView(
           scrollDirection: Axis.horizontal,
-          child: Text('Bienvenido al tribu',style:TextStyle(color: Colors.white),overflow: TextOverflow.ellipsis,),
+          child: Text(
+            'Bienvenido al tribu',
+            style: TextStyle(color: Colors.white),
+            overflow: TextOverflow.ellipsis,
+          ),
         ),
       ),
       body: Center(
-
         child: Column(
-
           children: <Widget>[
             _buildMessagesList(),
             Divider(height: 2.0),
             _buildComposeMsgRow()
-
           ],
-
         ),
-
-widthFactor: 200,
+        widthFactor: 200,
       ),
-
-
     );
-
   }
 
   void _showNoteDialog(BuildContext context) {
@@ -116,7 +106,7 @@ widthFactor: 200,
           padding: EdgeInsets.all(8.0),
           reverse: true,
           itemBuilder: (BuildContext ctx, DataSnapshot snapshot,
-              Animation<double> animation, int idx) =>
+                  Animation<double> animation, int idx) =>
               _messageFromSnapshot(snapshot, animation),
         ),
       ),
@@ -138,10 +128,9 @@ widthFactor: 200,
     final messageUI = Padding(
       padding: EdgeInsets.symmetric(vertical: 10.0),
       child: Row(
-textDirection:TextDirection.ltr,
+        textDirection: TextDirection.ltr,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
-
           Padding(
             padding: EdgeInsets.only(right: 8.0),
             child: CircleAvatar(
@@ -149,21 +138,25 @@ textDirection:TextDirection.ltr,
             ),
           ),
           Flexible(
-
             child: Column(
-
-
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
-
-                Text(senderName,style: TextStyle(color: Colors.lightBlue,fontStyle: FontStyle.italic),),
+                Text(
+                  senderName,
+                  style: TextStyle(
+                      color: Colors.lightBlue, fontStyle: FontStyle.italic),
+                ),
                 Text(
                   DateTime.fromMillisecondsSinceEpoch(sentTime).toString(),
                   style: Theme.of(context).textTheme.bodySmall,
-                softWrap: true,),
-                Text(msgText,style: TextStyle(color: Colors.blueGrey,fontStyle: FontStyle.italic),),
-             ],
-
+                  softWrap: true,
+                ),
+                Text(
+                  msgText,
+                  style: TextStyle(
+                      color: Colors.blueGrey, fontStyle: FontStyle.italic),
+                ),
+              ],
             ),
           ),
         ],
@@ -174,60 +167,61 @@ textDirection:TextDirection.ltr,
         parent: animation,
         curve: Curves.easeOut,
       ),
-      axisAlignment: 0.0,
+      alignment: Alignment.center,
       child: messageUI,
     );
   }
 
   // Builds the row for composing and sending message.
   Widget _buildComposeMsgRow() {
-    return
-      Container(
-        margin: const EdgeInsets.symmetric(
-          vertical: 8.0,
-          horizontal: 6.0,
-        ),
-        decoration: BoxDecoration(
-          color: Colors.grey.shade200,
-          borderRadius: BorderRadius.circular(30.0),
-        ),
-        padding: const EdgeInsets.symmetric(
-          vertical: 4.0,
-          horizontal: 10.0,
-        ),
-        child: Row(
-          children: <Widget>[
-            Expanded(
-              child: TextField(
-                maxLines: null,
-                maxLength: 200,
-                keyboardType: TextInputType.multiline,
-                controller: _textController,
-                onChanged: (String text) =>
-                    setState(() => _isComposing = text.length > 0),
-                onSubmitted: _onTextMsgSubmitted,
-                textInputAction: TextInputAction.send,
-                decoration: InputDecoration(
-                    contentPadding: const EdgeInsets.symmetric(
-                      vertical: 10.0,
-                      horizontal: 20.0,
-                    ),
-                    border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(20.0)),
-                    hintText: "Escribe tu mensaje"),
-               // onEditingComplete: _save,
-              ),
+    return Container(
+      margin: const EdgeInsets.symmetric(
+        vertical: 8.0,
+        horizontal: 6.0,
+      ),
+      decoration: BoxDecoration(
+        color: Colors.grey.shade200,
+        borderRadius: BorderRadius.circular(30.0),
+      ),
+      padding: const EdgeInsets.symmetric(
+        vertical: 4.0,
+        horizontal: 10.0,
+      ),
+      child: Row(
+        children: <Widget>[
+          Expanded(
+            child: TextField(
+              maxLines: null,
+              maxLength: 200,
+              keyboardType: TextInputType.multiline,
+              controller: _textController,
+              onChanged: (String text) =>
+                  setState(() => _isComposing = text.length > 0),
+              onSubmitted: _onTextMsgSubmitted,
+              textInputAction: TextInputAction.send,
+              decoration: InputDecoration(
+                  contentPadding: const EdgeInsets.symmetric(
+                    vertical: 10.0,
+                    horizontal: 20.0,
+                  ),
+                  border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(20.0)),
+                  hintText: "Escribe tu mensaje"),
+              // onEditingComplete: _save,
             ),
-            IconButton(
-              icon: Icon(Icons.send,color: Colors.cyan,),
-
-              onPressed: _isComposing
-                  ? () => _onTextMsgSubmitted(_textController.text)
-                  : null,
-            )
-          ],
-        ),
-      );
+          ),
+          IconButton(
+            icon: Icon(
+              Icons.send,
+              color: Colors.cyan,
+            ),
+            onPressed: _isComposing
+                ? () => _onTextMsgSubmitted(_textController.text)
+                : null,
+          )
+        ],
+      ),
+    );
 
     /* Container(
 
@@ -276,6 +270,5 @@ textDirection:TextDirection.ltr,
       'text': text,
       'timestamp': DateTime.now().millisecondsSinceEpoch,
     });
-
   }
 }

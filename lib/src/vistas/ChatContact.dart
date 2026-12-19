@@ -137,47 +137,6 @@ class _ChatTwoPageState extends State<ChatTwoPage> {
       _controller.clear();
     });
   }
-
-  Row _buildMessageRow(Message message, {required bool current}) {
-    return Row(
-      mainAxisAlignment:
-          current ? MainAxisAlignment.end : MainAxisAlignment.start,
-      crossAxisAlignment:
-          current ? CrossAxisAlignment.end : CrossAxisAlignment.start,
-      children: <Widget>[
-        SizedBox(width: current ? 30.0 : 20.0),
-        CircleAvatar(
-          backgroundImage: NetworkImage(
-            current ? avatars[0] : avatars[1],
-          ),
-          radius: 20.0,
-        ),
-        const SizedBox(width: 5.0),
-        Container(
-          padding: const EdgeInsets.symmetric(
-            vertical: 8.0,
-            horizontal: 16.0,
-          ),
-          decoration: BoxDecoration(
-              color: current ? Theme.of(context).primaryColor : Colors.white,
-              borderRadius: BorderRadius.circular(10.0)),
-          child: Text(
-            message.description,
-            style: TextStyle(
-                color: current ? Colors.white : Colors.black, fontSize: 18.0),
-          ),
-        ),
-        const SizedBox(width: 5.0),
-        CircleAvatar(
-          backgroundImage: NetworkImage(
-            current ? avatars[0] : avatars[1],
-          ),
-          radius: 10.0,
-        ),
-        SizedBox(width: current ? 20.0 : 30.0),
-      ],
-    );
-  }
 }
 
 class Message {
