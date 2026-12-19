@@ -40,7 +40,7 @@ dependencies:
   connectivity: 
   device_info: 
   flutter_gallery_assets: 
-  flutter_swiper: 
+  card_swiper: 
   flutter_custom_clippers: 
   flutter_signin_button:
   provider: 
