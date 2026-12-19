@@ -8,7 +8,7 @@ import 'package:galibebe/src/vistas/ListadoAyudas.dart';
 class DataSearch extends SearchDelegate {
   String seleccion = '';
   ProviderAyuda providerAyuda=new ProviderAyuda();
-  List<Ayuda> ayudas;
+  List<Ayuda> ayudas = <Ayuda>[];
  // final peliculasProvider = new Provider();
 
 
@@ -61,11 +61,11 @@ class DataSearch extends SearchDelegate {
       return Container();
     }
 
-    return StreamBuilder<QuerySnapshot>(
+    return StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
      stream:providerAyuda.fetchAyudasStream(),
       builder: (BuildContext context, snapshot) {
         if (snapshot.hasData) {
-   ayudas =snapshot.data.documents.map((doc) => Ayuda.fromMap(doc.data, doc.documentID)).toList();
+   ayudas = snapshot.data!.docs.map((doc) => Ayuda.fromMap(Map<String, dynamic>.from(doc.data()), doc.id)).toList();
    final listaSugerida = ( query.isEmpty )
        ? ayudas
        : ayudas.where(

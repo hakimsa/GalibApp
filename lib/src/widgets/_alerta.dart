@@ -10,7 +10,7 @@ _alerta(BuildContext context){
       title: Text(" Salir "),
       content: Text(" Estas seguro de cerrar sesion"),
       actions: [
-        RaisedButton(onPressed: (){}
+        TextButton(onPressed: (){}
         ,elevation: 20,
          child:Text("Si") ,
         )

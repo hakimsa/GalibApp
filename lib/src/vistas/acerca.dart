@@ -28,7 +28,7 @@ class acerca extends StatelessWidget {
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
       children: <Widget>[
-        RaisedButton(
+        TextButton(
           color: Colors.transparent,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(20.0),
@@ -79,12 +79,12 @@ class acerca extends StatelessWidget {
           Text(
             "Vigo    España",
             style: TextStyle(
-              color: Colors.white.withOpacity(0.85),
+              color: Colors.white.withValues(alpha: 0.85),
               fontWeight: FontWeight.w500,
             ),
           ),
           Container(
-            color: Colors.white.withOpacity(0.85),
+            color: Colors.white.withValues(alpha: 0.85),
             margin: const EdgeInsets.symmetric(vertical: 16.0),
             width: 225.0,
             height: 1.0,
@@ -92,7 +92,7 @@ class acerca extends StatelessWidget {
           Text(
             "Desarrollador de aplicaciones multiplataforma. Creativo y en constante aprendizaje. Me gusta investigar y resolver problemas, haciendo sencillo lo complejo. Apuesto por la imaginación como el presente del futuro ",
             style: TextStyle(
-              color: Colors.white.withOpacity(0.85),
+              color: Colors.white.withValues(alpha: 0.85),
               height: 1.4,
             ),
           ),
@@ -143,7 +143,7 @@ class acerca extends StatelessWidget {
           BackdropFilter(
             filter: ui.ImageFilter.blur(sigmaX: 5.0, sigmaY: 5.0),
             child: Container(
-              color: Colors.black.withOpacity(0.5),
+              color: Colors.black.withValues(alpha: 0.5),
               child: _buildContent(context),
             ),
           ),
@@ -160,7 +160,7 @@ class VideoCard extends StatelessWidget {
 
   BoxDecoration _buildShadowAndRoundedCorners() {
     return BoxDecoration(
-      color: Colors.white.withOpacity(0.4),
+      color: Colors.white.withValues(alpha: 0.4),
       borderRadius: BorderRadius.circular(10.0),
       boxShadow: <BoxShadow>[
         BoxShadow(
@@ -214,7 +214,7 @@ class VideoCard extends StatelessWidget {
       padding: const EdgeInsets.only(top: 16.0, left: 4.0, right: 4.0),
       child: Text(
         video.title,
-        style: TextStyle(color: Colors.white.withOpacity(0.85)),
+        style: TextStyle(color: Colors.white.withValues(alpha: 0.85)),
       ),
     );
   }

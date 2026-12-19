@@ -164,7 +164,7 @@ class SignupPage extends StatelessWidget {
             height: 420,
             child: Align(
               alignment: Alignment.bottomCenter,
-              child: RaisedButton(
+              child: TextButton(
                 onPressed: (){
     if (_formKey.currentState.validate()) {
       kFirebaseAuth.createUserWithEmailAndPassword(
@@ -203,7 +203,7 @@ class SignupPage extends StatelessWidget {
             ),),
             content: Text("¿ Ha registrado correctamente?"),
             actions: [
-              RaisedButton(onPressed: (){
+              TextButton(onPressed: (){
                   Navigator.push(
                     context,
                     MaterialPageRoute(builder: (context) => LoginPage()),

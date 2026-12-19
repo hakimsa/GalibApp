@@ -98,7 +98,7 @@ class Lists extends StatelessWidget {
                     image: DecorationImage(
                         image: NetworkImage(item.image),
                         fit: BoxFit.cover)),
-                child:item.discount==null?Container(): Container(
+                child:Container(
                   color: Colors.lightBlueAccent,
                   child: Column(
                     mainAxisSize: MainAxisSize.min,

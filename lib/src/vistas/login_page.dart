@@ -1,9 +1,7 @@
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_signin_button/flutter_signin_button.dart';
 import 'package:galibebe/service/ServiceAuth.dart';
-import 'package:google_sign_in/google_sign_in.dart';
 import 'FirebaseChatroom.dart';
 import 'ListadoAyudas.dart';
 import 'NoticiasF.dart';
@@ -19,16 +17,17 @@ class _LoginPageState extends State<LoginPage> {
   final _formKey = GlobalKey<FormState>();
   TextEditingController controladorEmail = TextEditingController();
   TextEditingController controladorPwd = TextEditingController();
-  User _user;
-  FirebaseAuth _auth;
-  Auth aut = new Auth.init();
+  User? _user;
+  FirebaseAuth? _auth;
+  late final Auth aut = Auth.init();
 
   @override
   void initState() {
     super.initState();
-    kFirebaseAuth.currentUser().then(
-          (user) => setState(() => this._auth = _auth),
-        );
+    setState(() {
+      _user = kFirebaseAuth.currentUser;
+      _auth = kFirebaseAuth;
+    });
   }
 
   @override
@@ -76,10 +75,10 @@ class _LoginPageState extends State<LoginPage> {
                           child: TextFormField(
                             // Validacion del campo EditText email.
                             validator: (value) {
-                              Pattern pattern =
+                              final pattern =
                                   r'^(([^<>()[\]\\.,;:\s@\"]+(\.[^<>()[\]\\.,;:\s@\"]+)*)|(\".+\"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$';
                               RegExp regExp = new RegExp(pattern);
-                              if (value.isEmpty) {
+                              if (value == null || value.isEmpty) {
                                 return 'Por favor indica tu email';
                               } else if (regExp.hasMatch(value)) {
                                 return null;
@@ -110,9 +109,9 @@ class _LoginPageState extends State<LoginPage> {
                           child: TextFormField(
                             // Validacion del campo EditText contraseña.
                             validator: (value) {
-                              if (value.isEmpty) {
+                              if (value == null || value.isEmpty) {
                                 return 'Por favor indica tu contraseña';
-                              } else if ((value.length < 6) || value.isEmpty) {
+                              } else if (value.length < 6) {
                                 return 'La contraseña debe tener mas de 6 caracteres ';
                               }
                               return null;
@@ -143,7 +142,7 @@ class _LoginPageState extends State<LoginPage> {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          FlatButton(
+                          TextButton(
                               onPressed: () {
                                 Navigator.pushNamed(context, "SignupPage");
                               },
@@ -154,7 +153,7 @@ class _LoginPageState extends State<LoginPage> {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.start,
                         children: [
-                          FlatButton(
+                          TextButton(
                               onPressed: () {
                                 //
                                 // Navigator.pushNamed(context, "SignupPage");
@@ -170,11 +169,8 @@ class _LoginPageState extends State<LoginPage> {
                           text: 'Sign in with Email',
                           icon: Icons.email,
                           onPressed: () {
-                            if (_formKey.currentState.validate()) {
-                              if (_user == null) {
-                                _SignEmailPassword(_user);
-                              } else
-                                _alertaEmail();
+                            if (_formKey.currentState?.validate() ?? false) {
+                              _alertaEmail();
                               // If the form is valid, display a snackbar. In the real world,
                               // you'd often call a server or save the information in a database.
                               // Scaffold.of(context).showSnackBar(SnackBar(content: Text('Processing Data')));
@@ -211,35 +207,41 @@ class _LoginPageState extends State<LoginPage> {
     );
   }
 
-  Future<User> _SignEmailPassword(User CurUserEmailPss) async {
-    final CurUserEmailPss = this._user ??
-        await kFirebaseAuth.signInWithEmailAndPassword(
-            email: controladorEmail.text, password: controladorPwd.text);
-
-    if (CurUserEmailPss != null) {
-      _showPerfilUser(CurUserEmailPss);
+  Future<User?> _SignEmailPassword(User? curUserEmailPss) async {
+    if (curUserEmailPss != null) {
+      await _showPerfilUser(curUserEmailPss);
+      return curUserEmailPss;
     }
+    final credential = await kFirebaseAuth.signInWithEmailAndPassword(
+      email: controladorEmail.text,
+      password: controladorPwd.text,
+    );
+    final user = credential.user;
+    setState(() => _user = user);
+    if (user != null) await _showPerfilUser(user);
+    return user;
   }
 
   _showPerfilUser(User curUserEmailPss) async {
-    final curUserEmailPss = this._user ?? await kFirebaseAuth.currentUser();
+    final curUserEmailPss = this._user ?? kFirebaseAuth.currentUser;
 
     String background;
-    if (curUserEmailPss.photoUrl == null) {
-      background =
-          "https://pngimage.net/wp-content/uploads/2018/06/perfil-icono-png-3.png";
-    } else {
-      background = curUserEmailPss.photoUrl;
-    }
     if (curUserEmailPss == null) {
       return CircularProgressIndicator();
     }
+    if (curUserEmailPss.photoURL == null) {
+      background =
+          "https://pngimage.net/wp-content/uploads/2018/06/perfil-icono-png-3.png";
+    } else {
+      background = curUserEmailPss.photoURL!;
+    }
+    
     Navigator.of(context).push(MaterialPageRoute(
         builder: (ctx) => Scaffold(
             drawer: Menu(context, curUserEmailPss),
             appBar: AppBar(
               title: Text(
-                "Welcome " + curUserEmailPss.email.substring(0, 4),
+                "Welcome " + (curUserEmailPss.email ?? '').substring(0, 4),
                 style: TextStyle(color: Colors.white),
               ),
               //backgroundColor: Color.fromRGBO(77, 77, 77, 0.85),
@@ -248,7 +250,7 @@ class _LoginPageState extends State<LoginPage> {
                   margin: EdgeInsets.all(10.2),
                   child: CircleAvatar(
                       backgroundColor: Colors.green,
-                      child: Text(curUserEmailPss.email.substring(0, 4)),
+                      child: Text((curUserEmailPss.email ?? '').substring(0, 4)),
                       backgroundImage: NetworkImage(background)),
                 )
               ],
@@ -446,16 +448,15 @@ class _LoginPageState extends State<LoginPage> {
             Column(
               children: [
                 CircleAvatar(
-                  backgroundImage: NetworkImage(curUserEmailPss.photoUrl == null
-                      ? "http://icons.iconarchive.com/icons/everaldo/crystal-clear/128/App-login-manager-icon.png"
-                      : curUserEmailPss.photoUrl),
+                  backgroundImage: NetworkImage(curUserEmailPss.photoURL ??
+                      "http://icons.iconarchive.com/icons/everaldo/crystal-clear/128/App-login-manager-icon.png"),
                 ),
                 SizedBox(
                   height: 20,
                 ),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                  children: [Text(curUserEmailPss.email)],
+                    children: [Text(curUserEmailPss.email ?? '')],
                 )
               ],
             ),
@@ -471,7 +472,7 @@ class _LoginPageState extends State<LoginPage> {
                   mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                   children: [
                     CircleAvatar(
-                      child: Text(curUserEmailPss.email.substring(0, 3)),
+                      child: Text((curUserEmailPss.email ?? '').substring(0, 3)),
                     ),
                   ],
                 )),
@@ -525,30 +526,23 @@ class _LoginPageState extends State<LoginPage> {
     );
   }
 
-  Future<LoginPage> _signOut() async {
+  Future<void> _signOut() async {
     await kFirebaseAuth.signOut();
-    this._user = null;
+    setState(() => this._user = null);
   }
 
-  void _singUserGoogle(FirebaseAuth usuarioGoogle) async {
-    final usuarioGoogle = this._user ?? await kFirebaseAuth.currentUser();
-    final googleUser = await kGoogleSignIn.signIn();
-    final googleAuth = await googleUser.authentication;
-    final GoogleSignInAuthentication googleAutxh =
-        await googleUser.authentication;
-    final credential = GoogleAuthProvider.getCredential(
-      accessToken: googleAuth.accessToken,
+  Future<void> _singUserGoogle(FirebaseAuth? usuarioGoogle) async {
+    await kGoogleSignIn.initialize();
+    final googleUser = await kGoogleSignIn.authenticate();
+    final googleAuth = googleUser.authentication;
+    final credential = GoogleAuthProvider.credential(
       idToken: googleAuth.idToken,
     );
-    /*  final _user = await kFirebaseAuth.signInWithCredential.credential(
-      accessToken: googleAuth.accessToken,
-      idToken: googleAuth.idToken,
-    );*/
-    // Note: user.providerData[0].photoUrl == googleUser.photoUrl.
-    final _user = FirebaseAuth.instance.signInWithCredential(credential);
-    if (_user != null) {
-      _showPerfilUser(usuarioGoogle);
-    }
+    final userCredential =
+        await FirebaseAuth.instance.signInWithCredential(credential);
+    final user = userCredential.user;
+    setState(() => _user = user);
+    if (user != null) await _showPerfilUser(user);
   }
 
   mialer() {
@@ -593,7 +587,7 @@ class _LoginPageState extends State<LoginPage> {
             ),
             content: Text("¿ Estas seguro de cerrar sesion?"),
             actions: [
-              RaisedButton(
+              TextButton(
                 onPressed: () {
                   setState(() {
                     _signOut();
@@ -603,20 +597,17 @@ class _LoginPageState extends State<LoginPage> {
                     );
                   });
                 },
-                elevation: 20,
                 child: Text(
                   "Si",
                   style: TextStyle(color: Colors.red),
                 ),
               ),
-              RaisedButton(
+              TextButton(
                 onPressed: () {
                   setState(() {
                     Navigator.pop(context);
                   });
                 },
-                elevation: 20,
-                color: Colors.blueGrey,
                 child: Text("No"),
               )
             ],
@@ -636,14 +627,12 @@ class _LoginPageState extends State<LoginPage> {
             content: Text(controladorEmail.text +
                 " o Contraseña no es Correcto o no existe verificalo por favor "),
             actions: [
-              RaisedButton(
+              TextButton(
                 onPressed: () {
                   setState(() {
                     Navigator.pop(context);
                   });
                 },
-                elevation: 20,
-                color: Colors.blueGrey,
                 child: Text("ok"),
               )
             ],

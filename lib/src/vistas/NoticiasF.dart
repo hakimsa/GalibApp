@@ -1,7 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_swiper/flutter_swiper.dart';
+import 'package:card_swiper/card_swiper.dart';
 
 import 'WebViewContainer.dart';
 
@@ -36,7 +35,7 @@ class noticia extends StatelessWidget {
   }
 
   Allnoticias(BuildContext context) {
-    return StreamBuilder<QuerySnapshot>(
+    return StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
         stream: FirebaseFirestore.instance.collection("Noticias").snapshots(),
         builder: (context, snap) {
           //compruebo los datos si son nullos
@@ -44,7 +43,7 @@ class noticia extends StatelessWidget {
             return Center(
               child: CircularProgressIndicator(),
             );
-          navigateDatail(DocumentSnapshot post) {
+          navigateDatail(DocumentSnapshot<Map<String, dynamic>> post) {
             Navigator.push(
                 context,
                 MaterialPageRoute(
@@ -70,14 +69,14 @@ class noticia extends StatelessWidget {
                     shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(20.3)),
                     child: Hero(
-                      tag: snap.data.documents[index]["foto"],
+                      tag: snap.data!.docs[index].data()['foto'] as String,
                       child: Container(
                         width: 180,
                         color: Colors.lightBlueAccent,
                         child: FadeInImage(
                           placeholder: AssetImage('assets/images/loader.gif'),
                           image:
-                              NetworkImage(snap.data.documents[index]["foto"]),
+                              NetworkImage(snap.data!.docs[index].data()['foto'] as String),
                           fit: BoxFit.cover,
                         ),
                       ),
@@ -86,10 +85,10 @@ class noticia extends StatelessWidget {
                 return GestureDetector(
                     child: card,
                     onTap: () {
-                      navigateDatail(snap.data.documents[index]);
+                      navigateDatail(snap.data!.docs[index]);
                     });
               },
-              itemCount: snap.data.documents.length,
+              itemCount: snap.data!.docs.length,
               scrollDirection: Axis.horizontal);
         });
   }
@@ -135,7 +134,7 @@ Widget getNewNoticias(BuildContext context) {
 }
 
 Widget _tajetasNoticias(BuildContext context) {
-  return StreamBuilder<QuerySnapshot>(
+  return StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
     stream: FirebaseFirestore.instance.collection("Noticias").snapshots(),
     builder: (context, snap) {
       //compruebo los datos si son nullos
@@ -143,7 +142,7 @@ Widget _tajetasNoticias(BuildContext context) {
         return Center(
           child: CircularProgressIndicator(),
         );
-      navigateDatail(DocumentSnapshot post) {
+      navigateDatail(DocumentSnapshot<Map<String, dynamic>> post) {
         Navigator.push(
             context,
             MaterialPageRoute(
@@ -158,7 +157,7 @@ Widget _tajetasNoticias(BuildContext context) {
           height: 10,
         ),
         Swiper(
-          itemCount: snap.data.documents.length,
+          itemCount: snap.data!.docs.length,
           layout: SwiperLayout.STACK,
           itemHeight: 360,
           itemWidth: 219,
@@ -173,14 +172,14 @@ Widget _tajetasNoticias(BuildContext context) {
                       child: FadeInImage(
                         placeholder: AssetImage('assets/images/loader.gif'),
                         image: NetworkImage(
-                            snap.data.documents[index].data["foto"]),
+                            snap.data!.docs[index].data()["foto"] as String),
                         fit: BoxFit.cover,
                       ),
                     ),
                     Container(
                       padding: EdgeInsets.all(10),
                       child: Text(
-                        snap.data.documents[index].data["titulo"],
+                        snap.data!.docs[index].data()["titulo"] as String,
                         style: TextStyle(color: Colors.white, fontSize: 25),
                       ),
                     )
@@ -191,7 +190,7 @@ Widget _tajetasNoticias(BuildContext context) {
 
           scrollDirection: Axis.horizontal,
           onTap: (index) {
-            navigateDatail(snap.data.documents[index]);
+            navigateDatail(snap.data!.docs[index]);
           },
           //pagination: new SwiperPagination(alignment: Alignment.bottomCenter),
           //   control: new SwiperControl(),
@@ -203,9 +202,9 @@ Widget _tajetasNoticias(BuildContext context) {
 
 //bundel de detalles de cada ayuda
 class DetailPage extends StatefulWidget {
-  final DocumentSnapshot post;
+  final DocumentSnapshot<Map<String, dynamic>> post;
 
-  DetailPage({this.post});
+  DetailPage({required this.post});
 
   DetailPageState createState() => DetailPageState();
 }
@@ -222,10 +221,10 @@ class DetailPageState extends State<DetailPage> {
           flexibleSpace: FlexibleSpaceBar(
               background: FadeInImage(
             placeholder: AssetImage("assets/images/original.gif"),
-            image: NetworkImage(widget.post.data["foto"]),
+            image: NetworkImage(widget.post.data()!['foto'] as String),
             fit: BoxFit.cover,
           )),
-          title: Text(widget.post.data["titulo"]),
+          title: Text(widget.post.data()!['titulo'] as String),
         ),
         SliverList(delegate: SliverChildListDelegate(Contenido())),
       ],
@@ -256,7 +255,7 @@ class DetailPageState extends State<DetailPage> {
 
               children: <Widget>[
                 Text(
-                  widget.post.data["titulo"],
+                  widget.post.data()!['titulo'] as String,
                   style: new TextStyle(
                     letterSpacing: 02.3,
                     color: Colors.black54,
@@ -279,7 +278,7 @@ class DetailPageState extends State<DetailPage> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
         Hero(
-          tag: widget.post.data["foto"],
+          tag: widget.post.data()!['foto'] as String,
           child: Card(
             elevation: 10,
             clipBehavior: Clip.antiAlias,
@@ -288,7 +287,7 @@ class DetailPageState extends State<DetailPage> {
             child: Row(
              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                SizedBox(child: Image.network(widget.post.data["foto"]),width: 90,)
+                SizedBox(child: Image.network(widget.post.data()!['foto'] as String),width: 90,),
               ],
             ),
           ),
@@ -307,13 +306,13 @@ class DetailPageState extends State<DetailPage> {
 
                 ],
               ),
-              Text(widget.post.data["descripcion"]),
-              OutlineButton.icon(
+              Text(widget.post.data()!['descripcion'] as String),
+              OutlinedButton.icon(
                 label: Text("Ver mas"),
                 icon: Icon(Icons.remove_red_eye,color: Colors.blueAccent,),
                 onPressed: () {
                   _handleURLButtonPress(
-                      context, widget.post.data["enlace"].toString());
+                      context, widget.post.data()!['enlace'].toString());
                 },
               ),
 

@@ -20,37 +20,37 @@ class ProviderAyuda {
       _ayudasStreamController.stream;
 
   void disposeStreams() {
-    _ayudasStreamController?.close();
+    _ayudasStreamController.close();
   }
 
-  Future <List<Ayuda>> getAyudas()async  {
-    Stream uri = FirebaseFirestore.instance.collection("ayudas").snapshots();
-      final list= _prosecarpeticiones(uri.asyncMap((event) => null));
-    return list ; }
-
-
-  Future <List<Ayuda>> _prosecarpeticiones(var snapshot) async {
-    final respuesta = await snapshot.documents;
-    final ayudas = new Ayudas.fromJsonList(respuesta);
-    return ayudas.items;
+  Future<List<Ayuda>> getAyudas() async {
+    final snapshot =
+        await FirebaseFirestore.instance.collection("ayudas").get();
+    return snapshot.docs
+        .map((doc) => Ayuda.fromMap(
+            Map<String, dynamic>.from(doc.data()), doc.id))
+        .toList();
   }
-  List<Ayuda> ayudas;
+
+
+  List<Ayuda> ayudas = <Ayuda>[];
   ApiAyudas _api = ApiAyudas("ayudas");
   Future<List<Ayuda>> fetchProducts() async {
     var result = await _api.getDataCollection();
-    ayudas = result.documents
-        .map((doc) => Ayuda.fromMap(doc.data, doc.documentID))
+    ayudas = result.docs
+        .map((doc) => Ayuda.fromMap(
+            Map<String, dynamic>.from(doc.data()), doc.id))
         .toList();
     return ayudas;
   }
 
-  Stream<QuerySnapshot> fetchAyudasStream() {
+  Stream<QuerySnapshot<Map<String, dynamic>>> fetchAyudasStream() {
     return _api.streamDataCollection();
   }
 
   Future<Ayuda> getProductById(String id) async {
     var doc = await _api.getDocumentById(id);
-    return  Ayuda.fromMap(doc.data, doc.documentID) ;
+    return Ayuda.fromMap(Map<String, dynamic>.from(doc.data()!), doc.id);
   }
 
 }

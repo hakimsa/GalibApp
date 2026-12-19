@@ -1,281 +1,99 @@
-
-
-
 import 'dart:async';
 
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_database/firebase_database.dart';
 import 'package:firebase_storage/firebase_storage.dart';
 import 'package:google_sign_in/google_sign_in.dart';
-// Route name of the login screen.
-//const kLoginScreenRouteName = 'LoginScreen';
-typedef void GoogleListener(GoogleSignInAccount event);
-typedef void FireBaseListener(User user);
-typedef Future<User> FireBaseUser();
+
+typedef FireBaseListener = void Function(User? user);
 
 class Auth {
+  Auth._();
+
+  static Auth? _instance;
+
   factory Auth.init({
-    List<String> scopes,
-    String hostedDomain,
-    void listen(GoogleSignInAccount account),
-    void listener(User user),
+    void Function(User? user)? listener,
   }) {
-    Auth auth;
-    if (_this == null) {
-      _this = Auth._init(
-
-          scopes: scopes,
-          hostedDomain: hostedDomain,
-          listen: listen,
-          listener: listener);
-      auth = _this;
+    final auth = _instance ??= Auth._();
+    auth._firebaseSubscription ??=
+        FirebaseAuth.instance.authStateChanges().listen((user) {
+      for (final callback in auth._firebaseListeners) {
+        callback(user);
+      }
+    });
+    if (listener != null) {
+      auth._firebaseListeners.add(listener);
     }
-
-    /// Any subsequent instantiations are ignored.
     return auth;
   }
-  static Auth _this;
-  static FirebaseAuth _fireBaseAuth;
-  static GoogleSignIn _googleSignIn;
 
-  /// Important to call this function when terminating the you app.
-  void dispose() async {
-    await signOut_();
+  StreamSubscription<User?>? _firebaseSubscription;
+  final Set<FireBaseListener> _firebaseListeners = <FireBaseListener>{};
 
-    _fireBaseAuth = null;
-    _googleSignIn = null;
-    _fireBaseListeners = null;
-    _googleListeners = null;
-    await _googleListener?.cancel();
-    await _firebaseListener?.cancel();
-    _googleListener = null;
-    _firebaseListener = null;
+  FirebaseAuth get firebaseAuth => FirebaseAuth.instance;
+
+  Future<void> dispose() async {
+    await _firebaseSubscription?.cancel();
+    _firebaseSubscription = null;
+    _firebaseListeners.clear();
   }
 
-  StreamSubscription<User> _firebaseListener;
-  StreamSubscription<GoogleSignInAccount> _googleListener;
-
-  Auth._init({
-
-    List<String> scopes,
-    String hostedDomain,
-    void listen(GoogleSignInAccount account),
-    void listener(User user),
-  }) {
-    _initFireBase(
-      listener: listener,
-    );
-
-    if (_googleSignIn == null) {
-      _googleSignIn = GoogleSignIn(
-
-          scopes: scopes,
-          hostedDomain: hostedDomain);
-      // Store in an instance variable
-      _googleIn = _googleSignIn;
-
-      _initListen(
-        listen: listen,
-      );
-    }
-  }
-  GoogleSignIn _googleIn;
-  GoogleSignIn get googleSignIn => _googleIn;
-
-  _initFireBase({
-    void listener(User user),
-    Function onError,
-    void onDone(),
-    bool cancelOnError = false,
-  }) {
-    // Clear any errors first.
-
-    getEventError();
-
-    if (_fireBaseAuth == null) {
-      _fireBaseAuth = FirebaseAuth.instance;
-      _firebaseListener = _fireBaseAuth.onAuthStateChanged.listen(
-          _listFireBaseListeners,
-          onError: _eventError,
-          onDone: onDone,
-          cancelOnError: cancelOnError);
-      // Store in an instance variable
-      _fbAuth = _fireBaseAuth;
-    }
-
-    if (listener != null) {
-      _fireBaseListeners.add(listener);
-    }
+  void fireBaseListener(FireBaseListener listener) {
+    _firebaseListeners.add(listener);
   }
 
-  FirebaseAuth _fbAuth;
-  FirebaseAuth get firebaseAuth => _fbAuth;
-
-  Set<FireBaseListener> _fireBaseListeners = Set();
-  bool _firebaseRunning = false;
-
-  void _listFireBaseListeners(User user) async {
-    if (_firebaseRunning) return;
-    _firebaseRunning = true;
-    await _setUserFromFireBase(user);
-    for (var listener in _fireBaseListeners) {
-      listener(user);
-    }
-    _firebaseRunning = false;
+  void removeListener(FireBaseListener listener) {
+    _firebaseListeners.remove(listener);
   }
 
-  void fireBaseListener(FireBaseListener f) => _fireBaseListeners.add(f);
-
-  set listener(FireBaseListener f) => _fireBaseListeners.add(f);
-
-  void removeListener(FireBaseListener f) => _fireBaseListeners.remove(f);
-
-  Set<GoogleListener> _googleListeners = Set();
-  bool _googleRunning = false;
-
-  void _initListen({
-    void listen(GoogleSignInAccount account),
-    Function onError,
-    void onDone(),
-    bool cancelOnError = false,
-  }) async {
-    // Clear any errors first.
-
-    getEventError();
-
-    if (listen != null) _googleListeners.add(listen);
-
-    if (_googleListener == null) {
-      _googleListener = _googleSignIn?.onCurrentUserChanged?.listen(
-          _listGoogleListeners,
-          onError: _eventError,
-          onDone: onDone,
-          cancelOnError: cancelOnError);
-    }
+  Future<bool> alreadyLoggedIn([GoogleSignInAccount? googleUser]) async {
+    final firebaseUser = FirebaseAuth.instance.currentUser;
+    if (firebaseUser == null) return false;
+    if (googleUser == null) return true;
+    return firebaseUser.providerData
+        .any((provider) => provider.uid == googleUser.id);
   }
-
-  /// async so you'll come back if there's a setState() called in the listener.
-  void _listGoogleListeners(GoogleSignInAccount account) async {
-    if (_googleRunning) return;
-    _googleRunning = true;
-    await _setFireBaseUserFromGoogle(account);
-    for (var listener in _googleListeners) {
-      listener(account);
-    }
-    _googleRunning = false;
-  }
-
-  List<Exception> _eventErrors = List();
-  List<Exception> getEventError() {
-    var errors = _eventErrors;
-    _eventErrors = null;
-    return errors;
-  }
-
-  bool get eventErrors => _eventErrors.isNotEmpty;
-
-  /// Record errors for the event listeners.
-  void _eventError(Object ex) {
-    if (ex is! Exception) ex = Exception(ex.toString());
-    _eventErrors.add(ex);
-  }
-
-  void googleListener(GoogleListener f) => _googleListeners.add(f);
-
-  set listen(GoogleListener f) => _googleListeners.add(f);
-
-  void removeListen(GoogleListener f) => _googleListeners.remove(f);
-
-  Future<bool> alreadyLoggedIn([GoogleSignInAccount googleUser]) async {
-    User _user;
-    User fireBaseUser;
-    if (_fireBaseAuth != null) fireBaseUser = await _fireBaseAuth.currentUser();
-    return _user != null &&
-        fireBaseUser != null &&
-        _user.uid == fireBaseUser.uid &&
-        (googleUser == null ||
-            googleUser.id == fireBaseUser?.providerData[1]?.uid);
-  }
-
-  /// Firebase Login.
 
   Future<bool> createUserWithEmailAndPassword({
-     String email,
-     String password,
-    void listener(User user),
+    required String email,
+    required String password,
   }) async {
-    final loggedIn = await alreadyLoggedIn();
-    if (loggedIn) return loggedIn;
-
-    _initFireBase(listener: listener);
-
-    User user;
     try {
-      user = await _fireBaseAuth
-          .createUserWithEmailAndPassword(email: email, password: password)
-          .then((result) {
-
-        User usr = user;
-        return usr;
-      });
-    } catch (ex) {
-
-      user = null;
-
+      final credential = await FirebaseAuth.instance
+          .createUserWithEmailAndPassword(email: email, password: password);
+      return credential.user?.uid.isNotEmpty ?? false;
+    } on FirebaseAuthException {
+      return false;
     }
-    return user?.uid?.isNotEmpty ?? false;
   }
 
   Future<List<String>> fetchSignInMethodsForEmail({
-    String email,
+    required String email,
   }) async {
-    List<String> providers;
-
     try {
-      providers = await _fireBaseAuth?.fetchSignInMethodsForEmail(email: email);
-    } catch (ex) {
-
-      providers = null;
+      return await FirebaseAuth.instance.fetchSignInMethodsForEmail(email);
+    } on FirebaseAuthException {
+      return <String>[];
     }
-    return providers;
   }
 
-  Future<bool> sendPasswordResetEmail({
- String email,
-  }) async {
-    bool reset;
+  Future<bool> sendPasswordResetEmail({required String email}) async {
     try {
-      await _fireBaseAuth?.sendPasswordResetEmail(email: email);
-      reset = true;
-    } catch (ex) {
-
-      reset = false;
+      await FirebaseAuth.instance.sendPasswordResetEmail(email: email);
+      return true;
+    } on FirebaseAuthException {
+      return false;
     }
-    return reset;
   }
 
-  signOut_() {
-
-    _fireBaseAuth.signOut();
-
-print(_fireBaseAuth.toString()+"          ...HA SALIDO");
+  Future<void> signOut_() async {
+    await FirebaseAuth.instance.signOut();
   }
-
-  _setUserFromFireBase(User user) {}
-
-  _setFireBaseUserFromGoogle(GoogleSignInAccount account) {}
-
 }
-// For firebase authentication.
+
 final kFirebaseAuth = FirebaseAuth.instance;
-// Google sign-in configuration.
-final kGoogleSignIn = GoogleSignIn();
-// A reference to the firebase realtime database.
-final kFirebaseDbRef = FirebaseDatabase.instance.reference();
-// A reference for uploading files to firebase storage.
+final kGoogleSignIn = GoogleSignIn.instance;
+final kFirebaseDbRef = FirebaseDatabase.instance.ref();
 final kFirebaseStorageRef = FirebaseStorage.instance.ref();
-final kSignInOption =StreamSubscription;
-// Animation duration for sending message.
 const kAnimationDuration = 300;
-
-

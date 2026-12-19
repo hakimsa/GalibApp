@@ -6,16 +6,16 @@ import 'package:galibebe/service/ServiceAuth.dart';
 
 
 class FirebaseChatroom extends StatefulWidget {
-  const FirebaseChatroom({Key key}) : super(key: key);
+  const FirebaseChatroom({Key? key}) : super(key: key);
 
   @override
   _FirebaseChatroomState createState() => _FirebaseChatroomState();
 }
 
 class _FirebaseChatroomState extends State<FirebaseChatroom> {
-  DatabaseReference _firebaseMsgDbRef;
+  late DatabaseReference _firebaseMsgDbRef;
 
-  User _user;
+  User? _user;
   final TextEditingController _textController = TextEditingController();
   bool _isComposing = false;
 
@@ -25,7 +25,7 @@ class _FirebaseChatroomState extends State<FirebaseChatroom> {
     final now = DateTime.now().toUtc();
     this._firebaseMsgDbRef =
         kFirebaseDbRef.child('chats/${now.year}/${now.month}/${now.day}');
-    kFirebaseAuth.currentUser().then(
+    kFirebaseAuth.authStateChanges().listen(
           (user) => setState(() {
         this._user = user;
       }),
@@ -35,7 +35,7 @@ class _FirebaseChatroomState extends State<FirebaseChatroom> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      resizeToAvoidBottomPadding: false,
+      resizeToAvoidBottomInset: false,
       appBar: AppBar(
 
         actions: <Widget>[
@@ -56,15 +56,13 @@ class _FirebaseChatroomState extends State<FirebaseChatroom> {
           icon:  CircleAvatar(
               backgroundColor: Colors.green,
               child:
-              Text(_user.email.substring(0,4)),
-              backgroundImage: NetworkImage(_user.photoUrl==null?"http://icons.iconarchive.com/icons/everaldo/crystal-clear/128/App-login-manager-icon.png":_user.photoUrl)),
+              Text((_user?.email ?? 'Usuario').substring(0, 4)),
+              backgroundImage: NetworkImage(_user?.photoURL ?? "http://icons.iconarchive.com/icons/everaldo/crystal-clear/128/App-login-manager-icon.png")), 
           onPressed: () => _showNoteDialog(context),
         ),
         title: SingleChildScrollView(
           scrollDirection: Axis.horizontal,
-          child: Text(_user == null
-              ? 'Chatting'
-              : 'Bienvenido al tribu',style:TextStyle(color: Colors.white),overflow: TextOverflow.ellipsis,),
+          child: Text('Bienvenido al tribu',style:TextStyle(color: Colors.white),overflow: TextOverflow.ellipsis,),
         ),
       ),
       body: Center(
@@ -99,7 +97,7 @@ widthFactor: 200,
             'para mandar mesajes tienes que logarte  '
             'en la app "GaliBebe" '),
         actions: <Widget>[
-          FlatButton(
+          TextButton(
             child: Text('OK'),
             onPressed: () => Navigator.of(ctx).pop(),
           )
@@ -114,7 +112,7 @@ widthFactor: 200,
       child: Scrollbar(
         child: FirebaseAnimatedList(
           query: _firebaseMsgDbRef,
-          sort: (a, b) => b.key.compareTo(a.key),
+          sort: (a, b) => (b.key ?? '').compareTo(a.key ?? ''),
           padding: EdgeInsets.all(8.0),
           reverse: true,
           itemBuilder: (BuildContext ctx, DataSnapshot snapshot,
@@ -128,10 +126,15 @@ widthFactor: 200,
   // Returns the UI of one message from a data snapshot.
   Widget _messageFromSnapshot(
       DataSnapshot snapshot, Animation<double> animation) {
-    final String senderName = snapshot.value['senderName']==null?  this._user.email.substring(0,4): snapshot.value['senderName'];
-    final String msgText = snapshot.value['text'] ?? '??';
-    final sentTime = snapshot.value['timestamp'] ?? '<unknown timestamp>';
-    final String senderPhotoUrl = snapshot.value['senderPhotoUrl']==null?"http://icons.iconarchive.com/icons/papirus-team/papirus-status/128/avatar-default-icon.png":snapshot.value['senderPhotoUrl'];
+    final Map<dynamic, dynamic> value =
+        Map<dynamic, dynamic>.from(snapshot.value as Map);
+    final String senderName = value['senderName'] == null
+        ? (_user?.email ?? 'Usuario').substring(0, 4)
+        : value['senderName'].toString();
+    final String msgText = value['text']?.toString() ?? '??';
+    final sentTime = value['timestamp'] ?? 0;
+    final String senderPhotoUrl = value['senderPhotoUrl']?.toString() ??
+        "http://icons.iconarchive.com/icons/papirus-team/papirus-status/128/avatar-default-icon.png";
     final messageUI = Padding(
       padding: EdgeInsets.symmetric(vertical: 10.0),
       child: Row(
@@ -141,12 +144,8 @@ textDirection:TextDirection.ltr,
 
           Padding(
             padding: EdgeInsets.only(right: 8.0),
-            child: senderPhotoUrl != null
-                ? CircleAvatar(
+            child: CircleAvatar(
               backgroundImage: NetworkImage(senderPhotoUrl),
-            )
-                : CircleAvatar(
-              child: Text(senderName[0]),
             ),
           ),
           Flexible(
@@ -160,7 +159,7 @@ textDirection:TextDirection.ltr,
                 Text(senderName,style: TextStyle(color: Colors.lightBlue,fontStyle: FontStyle.italic),),
                 Text(
                   DateTime.fromMillisecondsSinceEpoch(sentTime).toString(),
-                  style: Theme.of(context).textTheme.caption,
+                  style: Theme.of(context).textTheme.bodySmall,
                 softWrap: true,),
                 Text(msgText,style: TextStyle(color: Colors.blueGrey,fontStyle: FontStyle.italic),),
              ],
@@ -265,36 +264,15 @@ textDirection:TextDirection.ltr,
   // Triggered when text is submitted (send button pressed).
   Future<Null> _onTextMsgSubmitted(String text) async {
     // Make sure _user is not null.
-    if (this._user == null) {
-      this._user = await kFirebaseAuth.currentUser();
-    }
-    if (this._user == null) {
-      showDialog(
-        context: context,
-        builder: (ctx) => AlertDialog(
-          title: Text('Login required'),
-          content: Text('Registarte para Enviar Mensajes.\n\n'
-              '.  Gracias'),
-          actions: <Widget>[
-            FlatButton(
-              child: Text('OK'),
-              onPressed: () => Navigator.of(ctx).pop(),
-            )
-          ],
-        ),
-      );
-      return;
-    }
-    // Clear input text field.
     _textController.clear();
     setState(() {
       _isComposing = false;
     });
     // Send message to firebase realtime database.
     _firebaseMsgDbRef.push().set({
-      'senderId': this._user.uid,
-      'senderName': this._user.displayName,
-      'senderPhotoUrl': this._user.photoUrl,
+      'senderId': this._user?.uid,
+      'senderName': this._user?.displayName,
+      'senderPhotoUrl': this._user?.photoURL,
       'text': text,
       'timestamp': DateTime.now().millisecondsSinceEpoch,
     });

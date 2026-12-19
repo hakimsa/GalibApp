@@ -1,11 +1,11 @@
 
 class Ayuda{
-   String titulo;
-   String  descripcion;
-   String enlace ;
-   String image;
-   String cuantia;
-   String requisitos;
+   String titulo = '';
+   String descripcion = '';
+   String enlace = '';
+   String image = '';
+   String cuantia = '';
+   String requisitos = '';
 
    Ayuda(this.titulo, this.descripcion, this.enlace, this.image, this.cuantia,
       this.requisitos);
@@ -45,13 +45,11 @@ class Ayuda{
 }
 class Ayudas {
 
-   List<Ayuda> items ;
+   List<Ayuda> items = <Ayuda>[];
 
    Ayudas();
 
    Ayudas.fromJsonList( List<dynamic> jsonList  ) {
-
-      if ( jsonList == null ) return;
 
       for ( var item in jsonList  ) {
          final ayuda = new Ayuda.fromJsonMap(item);

@@ -1,22 +1,20 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_swiper/flutter_swiper.dart';
+import 'package:card_swiper/card_swiper.dart';
 import 'package:galibebe/models/Ayuda.dart';
 import 'package:galibebe/search/search_delegate.dart';
 import 'package:galibebe/service/ProviderAyuda/ProviderAyuda.dart';
-import 'package:galibebe/src/vistas/acerca.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import 'WebViewContainer.dart';
 import 'hooks_widget.dart';
 
 class ListadoAyudas extends StatefulWidget  {
-  final Function() onPressed;
-  final String tooltip;
-  final IconData icon;
+  final void Function()? onPressed;
+  final String? tooltip;
+  final IconData? icon;
 
-  ListadoAyudas({this.onPressed, this.tooltip, this.icon});
+  const ListadoAyudas({this.onPressed, this.tooltip, this.icon});
 
   _ListadoState  createState()=>_ListadoState();
 
@@ -24,12 +22,12 @@ class ListadoAyudas extends StatefulWidget  {
 
 class _ListadoState  extends State <ListadoAyudas>
     with SingleTickerProviderStateMixin {
-  List<Ayuda> ayudas;
+  List<Ayuda> ayudas = <Ayuda>[];
   bool isOpened = false;
-  AnimationController _animationController;
-  Animation<Color> _buttonColor;
-  Animation<double> _animateIcon;
-  Animation<double> _translateButton;
+  late AnimationController _animationController;
+  late Animation<Color?> _buttonColor;
+  late Animation<double> _animateIcon;
+  late Animation<double> _translateButton;
   Curve _curve = Curves.easeOut;
   double _fabHeight = 56.0;
   int indextitulo=0;
@@ -211,7 +209,7 @@ class _ListadoState  extends State <ListadoAyudas>
   getContent(BuildContext context) {
     ProviderAyuda providerAyuda = new ProviderAyuda();
 
-    return StreamBuilder<QuerySnapshot>(
+    return StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
         stream: providerAyuda.fetchAyudasStream(),
         builder: (context, snap) {
           //compruebo los datos si
@@ -219,8 +217,8 @@ class _ListadoState  extends State <ListadoAyudas>
 
           if (snap.hasData) {
 
-            ayudas = snap.data.documents
-                .map((doc) => Ayuda.fromMap(doc.data, doc.documentID))
+            ayudas = snap.data!.docs
+                .map((doc) => Ayuda.fromMap(Map<String, dynamic>.from(doc.data()), doc.id))
                 .toList();
             navigateDatail(Ayuda post) {
               Navigator.push(
@@ -335,7 +333,7 @@ class _ListadoState  extends State <ListadoAyudas>
 class DetailPage extends StatefulWidget {
   final Ayuda post;
 
-  DetailPage({this.post});
+  DetailPage({required this.post});
 
   DetailPageState createState() => DetailPageState();
 }
@@ -446,9 +444,12 @@ class DetailPageState extends State<DetailPage> {
                     mainAxisSize: MainAxisSize.max,
                     children: [
 
-                      RaisedButton(
-                        elevation: 20,
-                        color: Colors.cyan,textColor: Colors.white,
+                      ElevatedButton(
+                        style: ElevatedButton.styleFrom(
+                          elevation: 20,
+                          backgroundColor: Colors.cyan,
+                          foregroundColor: Colors.white,
+                        ),
                         onPressed: (){ Navigator.pushNamed(context, "chat");},child: Column(
                         children: [
                           Text("Preguntar al Tribu ",style: new TextStyle(
