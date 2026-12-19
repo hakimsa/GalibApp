@@ -19,7 +19,7 @@ class _LoginPageState extends State<LoginPage> {
   final _formKey = GlobalKey<FormState>();
   TextEditingController controladorEmail = TextEditingController();
   TextEditingController controladorPwd = TextEditingController();
-  FirebaseUser _user;
+  User _user;
   FirebaseAuth _auth;
   Auth aut = new Auth.init();
 
@@ -211,7 +211,7 @@ class _LoginPageState extends State<LoginPage> {
     );
   }
 
-  Future<FirebaseUser> _SignEmailPassword(FirebaseUser CurUserEmailPss) async {
+  Future<User> _SignEmailPassword(User CurUserEmailPss) async {
     final CurUserEmailPss = this._user ??
         await kFirebaseAuth.signInWithEmailAndPassword(
             email: controladorEmail.text, password: controladorPwd.text);
@@ -221,7 +221,7 @@ class _LoginPageState extends State<LoginPage> {
     }
   }
 
-  _showPerfilUser(FirebaseUser curUserEmailPss) async {
+  _showPerfilUser(User curUserEmailPss) async {
     final curUserEmailPss = this._user ?? await kFirebaseAuth.currentUser();
 
     String background;
@@ -437,7 +437,7 @@ class _LoginPageState extends State<LoginPage> {
             ]))));
   }
 
-  Menu(BuildContext context, FirebaseUser curUserEmailPss) {
+  Menu(BuildContext context, User curUserEmailPss) {
     return Drawer(
       child: DrawerHeader(
           child: SingleChildScrollView(

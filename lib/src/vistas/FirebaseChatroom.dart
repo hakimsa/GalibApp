@@ -15,7 +15,7 @@ class FirebaseChatroom extends StatefulWidget {
 class _FirebaseChatroomState extends State<FirebaseChatroom> {
   DatabaseReference _firebaseMsgDbRef;
 
-  FirebaseUser _user;
+  User _user;
   final TextEditingController _textController = TextEditingController();
   bool _isComposing = false;
 

@@ -5,7 +5,7 @@ import 'package:galibebe/models/Ayuda.dart';
 
 class ApiAyudas {
 
-  final Firestore _db = Firestore.instance;
+  final Firestore _db = FirebaseFirestore.instance;
   final String path;
   CollectionReference ref;
 

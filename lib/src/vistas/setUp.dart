@@ -2,20 +2,20 @@
 /*Future<bool> createUserWithEmailAndPassword({
   @required String email,
   @required String password,
-  void listener(FirebaseUser user),
+  void listener(User user),
 }) async {
   final loggedIn = await alreadyLoggedIn();
   if (loggedIn) return loggedIn;
 
   kFirebaseStorageRef(listener: listener);
 
-  FirebaseUser user;
+  User user;
   try {
     user = await kFirebaseAuth
         .createUserWithEmailAndPassword(email: email, password: password)
         .then((result) {
       _result = result;
-      FirebaseUser usr = _result.user;
+      User usr = _result.user;
       return usr;
     });
   } catch (ex) {
@@ -57,20 +57,20 @@ Future<bool> sendPasswordResetEmail({
 Future<bool> signInWithEmailAndPassword({
   @required String email,
   @required String password,
-  void listener(FirebaseUser user),
+  void listener(User user),
 }) async {
   final loggedIn = await alreadyLoggedIn();
   if (loggedIn) return loggedIn;
 
   _initFireBase(listener: listener);
 
-  FirebaseUser user;
+  User user;
   try {
     user = await kFirebaseAuth
         .signInWithEmailAndPassword(email: email, password: password)
         .then((result) {
       _result = result;
-      FirebaseUser usr = _result?.user;
+      User usr = _result?.user;
       return usr;
     }).catchError((ex) {
       _setError(ex);
@@ -87,19 +87,19 @@ Future<bool> signInWithEmailAndPassword({
 
 Future<bool> signInWithCredential({
   @required AuthCredential credential,
-  void listener(FirebaseUser user),
+  void listener(User user),
 }) async {
   final loggedIn = await alreadyLoggedIn();
   if (loggedIn) return loggedIn;
 
   _initFireBase(listener: listener);
 
-  FirebaseUser user;
+  User user;
   try {
     user =
     await kFirebaseAuth.signInWithCredential(credential).then((result) {
       _result = result;
-      FirebaseUser usr = _result?.user;
+      User usr = _result?.user;
       return usr;
     }).catchError((ex) {
       _setError(ex);
@@ -116,20 +116,20 @@ Future<bool> signInWithCredential({
 
 Future<bool> signInWithCustomToken({
   @required String token,
-  void listener(FirebaseUser user),
+  void listener(User user),
 }) async {
   final loggedIn = await alreadyLoggedIn();
   if (loggedIn) return loggedIn;
 
   _initFireBase(listener: listener);
 
-  FirebaseUser user;
+  User user;
   try {
     user = await kFirebaseAuth
         .signInWithCustomToken(token: token)
         .then((result) {
       _result = result;
-      FirebaseUser usr = _result?.user;
+      User usr = _result?.user;
       return usr;
     }).catchError((ex) {
       _setError(ex);
@@ -154,7 +154,7 @@ Future<void> setLanguageCode(String language) async {
   }
 }
 
-Future<bool> _setUserFromFireBase(FirebaseUser user) async {
+Future<bool> _setUserFromFireBase(User user) async {
   _user = user;
 
   _idTokenResult = await user?.getIdToken();

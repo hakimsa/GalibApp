@@ -37,7 +37,7 @@ class noticia extends StatelessWidget {
 
   Allnoticias(BuildContext context) {
     return StreamBuilder<QuerySnapshot>(
-        stream: Firestore.instance.collection("Noticias").snapshots(),
+        stream: FirebaseFirestore.instance.collection("Noticias").snapshots(),
         builder: (context, snap) {
           //compruebo los datos si son nullos
           if (snap.data == null)
@@ -56,7 +56,7 @@ class noticia extends StatelessWidget {
           return PageView.builder(
               controller: _pageController,
               itemBuilder: (BuildContext context, int index) {
-                Firestore.instance.collection("Noticias").snapshots();
+                FirebaseFirestore.instance.collection("Noticias").snapshots();
                 _pageController.addListener(() {
                   if (_pageController.position.pixels >=
                       _pageController.position.maxScrollExtent);
@@ -136,7 +136,7 @@ Widget getNewNoticias(BuildContext context) {
 
 Widget _tajetasNoticias(BuildContext context) {
   return StreamBuilder<QuerySnapshot>(
-    stream: Firestore.instance.collection("Noticias").snapshots(),
+    stream: FirebaseFirestore.instance.collection("Noticias").snapshots(),
     builder: (context, snap) {
       //compruebo los datos si son nullos
       if (snap.data == null)

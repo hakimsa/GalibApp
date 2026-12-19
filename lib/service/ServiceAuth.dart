@@ -10,15 +10,15 @@ import 'package:google_sign_in/google_sign_in.dart';
 // Route name of the login screen.
 //const kLoginScreenRouteName = 'LoginScreen';
 typedef void GoogleListener(GoogleSignInAccount event);
-typedef void FireBaseListener(FirebaseUser user);
-typedef Future<FirebaseUser> FireBaseUser();
+typedef void FireBaseListener(User user);
+typedef Future<User> FireBaseUser();
 
 class Auth {
   factory Auth.init({
     List<String> scopes,
     String hostedDomain,
     void listen(GoogleSignInAccount account),
-    void listener(FirebaseUser user),
+    void listener(User user),
   }) {
     Auth auth;
     if (_this == null) {
@@ -52,7 +52,7 @@ class Auth {
     _firebaseListener = null;
   }
 
-  StreamSubscription<FirebaseUser> _firebaseListener;
+  StreamSubscription<User> _firebaseListener;
   StreamSubscription<GoogleSignInAccount> _googleListener;
 
   Auth._init({
@@ -60,7 +60,7 @@ class Auth {
     List<String> scopes,
     String hostedDomain,
     void listen(GoogleSignInAccount account),
-    void listener(FirebaseUser user),
+    void listener(User user),
   }) {
     _initFireBase(
       listener: listener,
@@ -83,7 +83,7 @@ class Auth {
   GoogleSignIn get googleSignIn => _googleIn;
 
   _initFireBase({
-    void listener(FirebaseUser user),
+    void listener(User user),
     Function onError,
     void onDone(),
     bool cancelOnError = false,
@@ -114,7 +114,7 @@ class Auth {
   Set<FireBaseListener> _fireBaseListeners = Set();
   bool _firebaseRunning = false;
 
-  void _listFireBaseListeners(FirebaseUser user) async {
+  void _listFireBaseListeners(User user) async {
     if (_firebaseRunning) return;
     _firebaseRunning = true;
     await _setUserFromFireBase(user);
@@ -187,8 +187,8 @@ class Auth {
   void removeListen(GoogleListener f) => _googleListeners.remove(f);
 
   Future<bool> alreadyLoggedIn([GoogleSignInAccount googleUser]) async {
-    FirebaseUser _user;
-    FirebaseUser fireBaseUser;
+    User _user;
+    User fireBaseUser;
     if (_fireBaseAuth != null) fireBaseUser = await _fireBaseAuth.currentUser();
     return _user != null &&
         fireBaseUser != null &&
@@ -202,20 +202,20 @@ class Auth {
   Future<bool> createUserWithEmailAndPassword({
      String email,
      String password,
-    void listener(FirebaseUser user),
+    void listener(User user),
   }) async {
     final loggedIn = await alreadyLoggedIn();
     if (loggedIn) return loggedIn;
 
     _initFireBase(listener: listener);
 
-    FirebaseUser user;
+    User user;
     try {
       user = await _fireBaseAuth
           .createUserWithEmailAndPassword(email: email, password: password)
           .then((result) {
 
-        FirebaseUser usr = user;
+        User usr = user;
         return usr;
       });
     } catch (ex) {
@@ -261,7 +261,7 @@ class Auth {
 print(_fireBaseAuth.toString()+"          ...HA SALIDO");
   }
 
-  _setUserFromFireBase(FirebaseUser user) {}
+  _setUserFromFireBase(User user) {}
 
   _setFireBaseUserFromGoogle(GoogleSignInAccount account) {}
 

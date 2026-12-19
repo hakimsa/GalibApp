@@ -10,7 +10,7 @@ class ProviderAyuda {
   int poularesPage = 0;
   bool _estaCargando = false;
 
-//Firestore.instance.collection("ayudas").snapshots()
+//FirebaseFirestore.instance.collection("ayudas").snapshots()
   final _ayudasStreamController = StreamController<List<Ayuda>>.broadcast();
 
   Function(List<Ayuda>) get ayudasSink =>
@@ -24,7 +24,7 @@ class ProviderAyuda {
   }
 
   Future <List<Ayuda>> getAyudas()async  {
-    Stream uri = Firestore.instance.collection("ayudas").snapshots();
+    Stream uri = FirebaseFirestore.instance.collection("ayudas").snapshots();
       final list= _prosecarpeticiones(uri.asyncMap((event) => null));
     return list ; }
 
