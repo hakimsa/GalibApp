@@ -7,15 +7,18 @@ import 'package:flutter/material.dart';
 import 'package:video_player/video_player.dart';
 
 class Multi_Video extends StatelessWidget {
+  static const String routeName = "Videos";
 
-  static final String routeName="Videos";
-Multi_Video({Key key, this.controller_v, this.title, this.subtitle,this.isInitialRoute})
-      : super(key: key);
+  const Multi_Video({
+    super.key,
+    required this.controller_v,
+    required this.title,
+    required this.subtitle,
+  });
 
- VideoPlayerController controller_v;
+  final VideoPlayerController controller_v;
   final String title;
   final String subtitle;
-   final bool isInitialRoute;
 
   Widget _buildInlineVideo() {
     return Padding(
@@ -61,7 +64,7 @@ Multi_Video({Key key, this.controller_v, this.title, this.subtitle,this.isInitia
 
     void pushFullScreenWidget() {
       final TransitionRoute<void> route = PageRouteBuilder<void>(
-      //  settings: RouteSettings(name: "X", isInitialRoute: false),
+        //  settings: RouteSettings(name: "X", isInitialRoute: false),
         pageBuilder: fullScreenRoutePageBuilder,
       );
 
@@ -79,10 +82,8 @@ Multi_Video({Key key, this.controller_v, this.title, this.subtitle,this.isInitia
       child: Card(
         child: Column(
           children: <Widget>[
-
-            //ListTile(title: Text(controller_v.dataSource.substring(12,19)), subtitle: Text(AutofillHints.addressState)),
+            ListTile(title: Text(title), subtitle: Text(subtitle)),
             GestureDetector(
-
               onTap: pushFullScreenWidget,
               child: _buildInlineVideo(),
             ),
@@ -103,17 +104,18 @@ class VideoPlayerLoading extends StatefulWidget {
 }
 
 class _VideoPlayerLoadingState extends State<VideoPlayerLoading> {
-  bool _initialized;
+  late bool _initialized;
 
   @override
   void initState() {
     super.initState();
-    _initialized = widget.controller_v.value.initialized;
+    _initialized = widget.controller_v.value.isInitialized;
     widget.controller_v.addListener(() {
       if (!mounted) {
         return;
       }
-      final bool controllerInitialized = widget.controller_v.value.initialized;
+      final bool controllerInitialized =
+          widget.controller_v.value.isInitialized;
       if (_initialized != controllerInitialized) {
         setState(() {
           _initialized = controllerInitialized;
@@ -153,8 +155,8 @@ class _VideoPlayPauseState extends State<VideoPlayPause> {
     };
   }
 
-  FadeAnimation imageFadeAnimation;
-  VoidCallback listener;
+  Widget? imageFadeAnimation;
+  late final VoidCallback listener;
 
   VideoPlayerController get controller => widget.controller;
 
@@ -179,7 +181,7 @@ class _VideoPlayPauseState extends State<VideoPlayPause> {
         GestureDetector(
           child: VideoPlayerLoading(controller),
           onTap: () {
-            if (!controller.value.initialized) {
+            if (!controller.value.isInitialized) {
               return;
             }
             if (controller.value.isPlaying) {
@@ -203,7 +205,7 @@ class _VideoPlayPauseState extends State<VideoPlayPause> {
 
 class FadeAnimation extends StatefulWidget {
   const FadeAnimation({
-    this.child,
+    required this.child,
     this.duration = const Duration(milliseconds: 500),
   });
 
@@ -216,7 +218,7 @@ class FadeAnimation extends StatefulWidget {
 
 class _FadeAnimationState extends State<FadeAnimation>
     with SingleTickerProviderStateMixin {
-  AnimationController animationController;
+  late AnimationController animationController;
 
   @override
   void initState() {
@@ -266,9 +268,9 @@ class _FadeAnimationState extends State<FadeAnimation>
 
 class ConnectivityOverlay extends StatefulWidget {
   const ConnectivityOverlay({
-    this.child,
-    this.connectedCompleter,
-    this.scaffoldKey,
+    required this.child,
+    required this.connectedCompleter,
+    required this.scaffoldKey,
   });
 
   final Widget child;
@@ -280,10 +282,10 @@ class ConnectivityOverlay extends StatefulWidget {
 }
 
 class _ConnectivityOverlayState extends State<ConnectivityOverlay> {
-  StreamSubscription<ConnectivityResult> connectivitySubscription;
+  late StreamSubscription<ConnectivityResult> connectivitySubscription;
   bool connected = true;
 
-  static const Widget errorSnackBar = SnackBar(
+  static const SnackBar errorSnackBar = SnackBar(
     backgroundColor: Colors.red,
     content: ListTile(
       title: Text('No network'),
@@ -315,10 +317,10 @@ class _ConnectivityOverlayState extends State<ConnectivityOverlay> {
           return;
         }
         if (connectivityResult == ConnectivityResult.none) {
-          widget.scaffoldKey.currentState.showSnackBar(errorSnackBar);
+          ScaffoldMessenger.of(context).showSnackBar(errorSnackBar);
         } else {
           if (!widget.connectedCompleter.isCompleted) {
-            widget.connectedCompleter.complete(null);
+            widget.connectedCompleter.complete();
           }
         }
       },
@@ -336,7 +338,7 @@ class _ConnectivityOverlayState extends State<ConnectivityOverlay> {
 }
 
 class Video_show extends StatefulWidget {
-  const Video_show({Key key}) : super(key: key);
+  const Video_show({super.key});
 
   @override
   _Video_showState createState() => _Video_showState();
@@ -353,14 +355,13 @@ class _Video_showState extends State<Video_show>
   final VideoPlayerController butterflyController =
       VideoPlayerController.asset('assets/videos/shobe.mp4');
   final VideoPlayerController presentacionVideourl =
-  VideoPlayerController.network('http://techslides.com/demos/sample-videos/small.mp4');
-  // TODO(sigurdm): This should not be stored here.
-  static const String beeUri =
-      'assets/videos/moro.mp4';
+      VideoPlayerController.networkUrl(
+    Uri.parse('http://techslides.com/demos/sample-videos/small.mp4'),
+  );
   final VideoPlayerController beeController =
-  VideoPlayerController.asset("assets/videos/moro.mp4");
+      VideoPlayerController.asset("assets/videos/moro.mp4");
   final VideoPlayerController presentacionvideo =
-  VideoPlayerController.asset("assets/videos/pres.mp4");
+      VideoPlayerController.asset("assets/videos/pres.mp4");
   final GlobalKey<ScaffoldState> scaffoldKey = GlobalKey<ScaffoldState>();
   final Completer<void> connectedCompleter = Completer<void>();
   bool isSupported = true;
@@ -401,6 +402,8 @@ class _Video_showState extends State<Video_show>
     isDisposed = true;
     butterflyController.dispose();
     beeController.dispose();
+    presentacionvideo.dispose();
+    presentacionVideourl.dispose();
     print('< VideoDemo dispose');
     super.dispose();
   }

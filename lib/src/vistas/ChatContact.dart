@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:galibebe/service/Scraping_web.dart';
+
 class ChatTwoPage extends StatefulWidget {
   static final String routeName = "chat2";
   @override
@@ -9,13 +10,8 @@ class ChatTwoPage extends StatefulWidget {
 }
 
 class _ChatTwoPageState extends State<ChatTwoPage> {
-
-
-  String text;
-  TextEditingController _controller;
-  List<String> avatars = [
-
-  ];
+  late final TextEditingController _controller;
+  List<String> avatars = [];
   final List<Message> messages = [
     Message(0, "But I may not go if the weather is bad."),
     Message(0, "I suppose I am."),
@@ -32,13 +28,10 @@ class _ChatTwoPageState extends State<ChatTwoPage> {
   void initState() {
     super.initState();
     _controller = TextEditingController();
-
-
   }
 
   @override
   Widget build(BuildContext context) {
-
     return Scaffold(
       appBar: AppBar(
         title: Text("Noticias Vigo"),
@@ -46,29 +39,48 @@ class _ChatTwoPageState extends State<ChatTwoPage> {
       body: Column(
         children: <Widget>[
           Expanded(
-            child:FutureBuilder<List<dynamic>>(
-              initialData: [],
-          future: initiate(),
-          builder: (BuildContext context, AsyncSnapshot snapshot) {
-            if (snapshot.hasData) {
-              if (snapshot.data != null) {
-                return ListView.builder(
-                   itemCount: snapshot.data.length,
+            child: FutureBuilder<List<dynamic>>(
+                initialData: [],
+                future: initiate(),
+                builder: (BuildContext context,
+                    AsyncSnapshot<List<dynamic>> snapshot) {
+                  if (snapshot.hasError) {
+                    return const Center(
+                      child: Text('No se pudieron cargar las noticias.'),
+                    );
+                  }
+                  if (snapshot.connectionState == ConnectionState.waiting) {
+                    return const Center(child: CircularProgressIndicator());
+                  }
+
+                  final items = snapshot.data ?? const <dynamic>[];
+                  return ListView.builder(
+                    itemCount: items.length,
                     itemBuilder: (context, index) {
+                      final entry = items[index];
+                      final imageData = entry is List && entry.isNotEmpty
+                          ? entry.first
+                          : entry;
+                      final imageUrl = imageData is Map
+                          ? imageData['imagen'] as String?
+                          : null;
+
                       return Card(
                         elevation: 10,
-                        child:  ListTile(
-                          leading: Image.network(snapshot.data[index][1]["imagen"].toString().substring(0,5)),
-                          //title: Image.network(snapshot.data[index][1].toString()),
-                          subtitle: Text(snapshot.data[index][index]["imagen"].toString()),
+                        child: ListTile(
+                          leading: imageUrl == null || imageUrl.isEmpty
+                              ? const Icon(Icons.image_not_supported)
+                              : Image.network(
+                                  imageUrl,
+                                  errorBuilder: (context, error, stackTrace) =>
+                                      const Icon(Icons.broken_image),
+                                ),
+                          subtitle: Text(imageUrl ?? 'Imagen no disponible'),
                         ),
                       );
-                    });
-              } else {
-                return CircularProgressIndicator();
-              }
-            }
-          }),
+                    },
+                  );
+                }),
           ),
           _buildBottomBar(context),
         ],
@@ -126,23 +138,21 @@ class _ChatTwoPageState extends State<ChatTwoPage> {
     });
   }
 
-  Row _buildMessageRow(Message message, {bool current}) {
+  Row _buildMessageRow(Message message, {required bool current}) {
     return Row(
       mainAxisAlignment:
-      current ? MainAxisAlignment.end : MainAxisAlignment.start,
+          current ? MainAxisAlignment.end : MainAxisAlignment.start,
       crossAxisAlignment:
-      current ? CrossAxisAlignment.end : CrossAxisAlignment.start,
+          current ? CrossAxisAlignment.end : CrossAxisAlignment.start,
       children: <Widget>[
         SizedBox(width: current ? 30.0 : 20.0),
-
-          CircleAvatar(
-            backgroundImage: NetworkImage(
-              current ? avatars[0] : avatars[1],
-            ),
-            radius: 20.0,
+        CircleAvatar(
+          backgroundImage: NetworkImage(
+            current ? avatars[0] : avatars[1],
           ),
-          const SizedBox(width: 5.0),
-
+          radius: 20.0,
+        ),
+        const SizedBox(width: 5.0),
         Container(
           padding: const EdgeInsets.symmetric(
             vertical: 8.0,
@@ -157,15 +167,13 @@ class _ChatTwoPageState extends State<ChatTwoPage> {
                 color: current ? Colors.white : Colors.black, fontSize: 18.0),
           ),
         ),
-
-          const SizedBox(width: 5.0),
-          CircleAvatar(
-            backgroundImage: NetworkImage(
-              current ? avatars[0] : avatars[1],
-            ),
-            radius: 10.0,
+        const SizedBox(width: 5.0),
+        CircleAvatar(
+          backgroundImage: NetworkImage(
+            current ? avatars[0] : avatars[1],
           ),
-
+          radius: 10.0,
+        ),
         SizedBox(width: current ? 20.0 : 30.0),
       ],
     );

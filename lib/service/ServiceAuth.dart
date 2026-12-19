@@ -68,16 +68,6 @@ class Auth {
     }
   }
 
-  Future<List<String>> fetchSignInMethodsForEmail({
-    required String email,
-  }) async {
-    try {
-      return await FirebaseAuth.instance.fetchSignInMethodsForEmail(email);
-    } on FirebaseAuthException {
-      return <String>[];
-    }
-  }
-
   Future<bool> sendPasswordResetEmail({required String email}) async {
     try {
       await FirebaseAuth.instance.sendPasswordResetEmail(email: email);

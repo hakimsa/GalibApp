@@ -1,11 +1,9 @@
-
 import 'package:flutter/material.dart';
 
 class MyAppconect extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     //setup connectivity server to ping and callback
-
 
     return MaterialApp(
       title: 'Flutter Demo',
@@ -18,7 +16,7 @@ class MyAppconect extends StatelessWidget {
 }
 
 class MyHomePage extends StatefulWidget {
-  MyHomePage({Key key, this.title}) : super(key: key);
+  MyHomePage({super.key, required this.title});
 
   final String title;
 
@@ -38,14 +36,13 @@ class _MyHomePageState extends State<MyHomePage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: Text(widget.title),
-      ),
-      body:Center(
+        appBar: AppBar(
+          title: Text(widget.title),
+        ),
+        body: Center(
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: <Widget>[
-
               SizedBox(
                 height: 20,
               ),
@@ -59,6 +56,5 @@ class _MyHomePageState extends State<MyHomePage> {
             ],
           ),
         ));
-
   }
 }
