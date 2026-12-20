@@ -42,6 +42,7 @@ dependencies:
   flutter_gallery_assets: 
   card_swiper: 
   flutter_custom_clippers: 
+  flutter_signin_button:
   provider: 
   html: 
   http: 

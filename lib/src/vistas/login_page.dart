@@ -1,5 +1,6 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_signin_button/flutter_signin_button.dart';
 import 'package:galibebe/service/ServiceAuth.dart';
 import 'FirebaseChatroom.dart';
 import 'ListadoAyudas.dart';
@@ -161,50 +162,26 @@ class _LoginPageState extends State<LoginPage> {
                                   style: TextStyle(color: Colors.cyan))),
                         ],
                       ),
-                      SizedBox(
-                        width: double.infinity,
-                        child: ElevatedButton.icon(
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: Colors.cyan,
-                            foregroundColor: Colors.white,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(40.0),
-                            ),
-                          ),
-                          icon: const Icon(Icons.email),
-                          label: const Text('Sign in with Email'),
-                          onPressed: () async {
+                      SignInButtonBuilder(
+                          backgroundColor: Colors.cyan,
+                          shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(40.0)),
+                          text: 'Sign in with Email',
+                          icon: Icons.email,
+                          onPressed: () {
                             if (_formKey.currentState?.validate() ?? false) {
-                              try {
-                                await _SignEmailPassword(_user);
-                              } on FirebaseAuthException {
-                                await _alertaEmail();
-                              }
+                              _alertaEmail();
+                              // If the form is valid, display a snackbar. In the real world,
+                              // you'd often call a server or save the information in a database.
+                              // Scaffold.of(context).showSnackBar(SnackBar(content: Text('Processing Data')));
                             }
-                          },
-                        ),
-                      ),
-                      SizedBox(
-                        width: double.infinity,
-                        child: OutlinedButton.icon(
-                          style: OutlinedButton.styleFrom(
-                            backgroundColor: Colors.white,
-                            foregroundColor: Colors.black87,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(40.0),
-                            ),
-                          ),
-                          icon: const Text(
-                            'G',
-                            style: TextStyle(
-                              color: Color(0xFF4285F4),
-                              fontSize: 20,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                          label: const Text('Sign up with Google'),
-                          onPressed: () => _singUserGoogle(_auth),
-                        ),
+                          }),
+                      SignInButton(
+                        Buttons.Google,
+                        text: "Sign up with Google",
+                        onPressed: () {
+                          _singUserGoogle(_auth);
+                        },
                       ),
                       SizedBox(
                         height: 2,
@@ -258,7 +235,7 @@ class _LoginPageState extends State<LoginPage> {
     } else {
       background = curUserEmailPss.photoURL!;
     }
-
+    
     Navigator.of(context).push(MaterialPageRoute(
         builder: (ctx) => Scaffold(
             drawer: Menu(context, curUserEmailPss),
@@ -273,8 +250,7 @@ class _LoginPageState extends State<LoginPage> {
                   margin: EdgeInsets.all(10.2),
                   child: CircleAvatar(
                       backgroundColor: Colors.green,
-                      child:
-                          Text((curUserEmailPss.email ?? '').substring(0, 4)),
+                      child: Text((curUserEmailPss.email ?? '').substring(0, 4)),
                       backgroundImage: NetworkImage(background)),
                 )
               ],
@@ -480,7 +456,7 @@ class _LoginPageState extends State<LoginPage> {
                 ),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                  children: [Text(curUserEmailPss.email ?? '')],
+                    children: [Text(curUserEmailPss.email ?? '')],
                 )
               ],
             ),
@@ -496,8 +472,7 @@ class _LoginPageState extends State<LoginPage> {
                   mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                   children: [
                     CircleAvatar(
-                      child:
-                          Text((curUserEmailPss.email ?? '').substring(0, 3)),
+                      child: Text((curUserEmailPss.email ?? '').substring(0, 3)),
                     ),
                   ],
                 )),
@@ -595,6 +570,8 @@ class _LoginPageState extends State<LoginPage> {
         )
       ],
     ).show();
+    Alert(context: context, title: "RFLUTTER", desc: "Flutter is awesome.")
+        .show();
   }
 
   _alerta(BuildContext context) {
@@ -677,4 +654,5 @@ class _LoginPageState extends State<LoginPage> {
     return null;
 
   }*/
+
 }

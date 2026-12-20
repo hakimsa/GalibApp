@@ -14,6 +14,7 @@ class noticia extends StatelessWidget {
         body: SingleChildScrollView(
       child: Column(
         children: [
+
           SizedBox(
             height: 56,
           ),
@@ -57,7 +58,8 @@ class noticia extends StatelessWidget {
                 FirebaseFirestore.instance.collection("Noticias").snapshots();
                 _pageController.addListener(() {
                   if (_pageController.position.pixels >=
-                      _pageController.position.maxScrollExtent) ;
+                      _pageController.position.maxScrollExtent);
+
                 });
 
                 final card = Card(
@@ -73,8 +75,8 @@ class noticia extends StatelessWidget {
                         color: Colors.lightBlueAccent,
                         child: FadeInImage(
                           placeholder: AssetImage('assets/images/loader.gif'),
-                          image: NetworkImage(
-                              snap.data!.docs[index].data()['foto'] as String),
+                          image:
+                              NetworkImage(snap.data!.docs[index].data()['foto'] as String),
                           fit: BoxFit.cover,
                         ),
                       ),
@@ -118,8 +120,7 @@ class noticia extends StatelessWidget {
                 color: Colors.lightBlueAccent,
                 size: 37,
               ),
-            ),
-            Text("Back")
+            ),Text("Back")
           ],
         ),
       ],
@@ -127,6 +128,7 @@ class noticia extends StatelessWidget {
   }
 }
 
+@override
 Widget getNewNoticias(BuildContext context) {
   return _tajetasNoticias(context);
 }
@@ -226,7 +228,10 @@ class DetailPageState extends State<DetailPage> {
         ),
         SliverList(delegate: SliverChildListDelegate(Contenido())),
       ],
-    ));
+    )
+
+        );
+
   }
 
   void _handleURLButtonPress(BuildContext context, String url) {
@@ -247,6 +252,7 @@ class DetailPageState extends State<DetailPage> {
             color: Colors.white,
             child: Column(
               mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+
               children: <Widget>[
                 Text(
                   widget.post.data()!['titulo'] as String,
@@ -259,10 +265,9 @@ class DetailPageState extends State<DetailPage> {
                   textAlign: TextAlign.center,
                 ),
               ],
-            )),
-        SizedBox(
-          height: 20,
+            )
         ),
+        SizedBox(height: 20,),
         descripcion(),
       ])
     ];
@@ -280,38 +285,37 @@ class DetailPageState extends State<DetailPage> {
             shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(20.3)),
             child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
+             crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                SizedBox(
-                  child: Image.network(widget.post.data()!['foto'] as String),
-                  width: 90,
-                ),
+                SizedBox(child: Image.network(widget.post.data()!['foto'] as String),width: 90,),
               ],
             ),
           ),
         ),
-        SizedBox(
-          width: 5,
-        ),
+
+
+        SizedBox(width: 5,),
+
         Flexible(
           flex: 9,
           child: Column(
             children: [
               Row(
-                children: [],
+                children: [
+
+
+                ],
               ),
               Text(widget.post.data()!['descripcion'] as String),
               OutlinedButton.icon(
                 label: Text("Ver mas"),
-                icon: Icon(
-                  Icons.remove_red_eye,
-                  color: Colors.blueAccent,
-                ),
+                icon: Icon(Icons.remove_red_eye,color: Colors.blueAccent,),
                 onPressed: () {
                   _handleURLButtonPress(
                       context, widget.post.data()!['enlace'].toString());
                 },
               ),
+
             ],
           ),
         )
